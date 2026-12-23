@@ -9,7 +9,7 @@
 
 A community maintained fork of the USDA Forest Vegetation Simulator, modernized for contemporary computing environments and designed for ease of deployment, variant creation, and calibration.
 
-**Status:** Active development, November 2026. The current release gates and open research changes are tracked in [RELEASE_READINESS_2026-11-19.md](RELEASE_READINESS_2026-11-19.md).
+**Status:** Active development, December 2026. The current release gates and open research changes are tracked in [RELEASE_READINESS_2026-11-19.md](RELEASE_READINESS_2026-11-19.md).
 **Origin:** Forked from [USDAForestService/ForestVegetationSimulator](https://github.com/USDAForestService/ForestVegetationSimulator) and [ForestVegetationSimulator-Interface](https://github.com/USDAForestService/ForestVegetationSimulator-Interface)
 **Contact:** Aaron Weiskittel, University of Maine (aaron.weiskittel@maine.edu)
 

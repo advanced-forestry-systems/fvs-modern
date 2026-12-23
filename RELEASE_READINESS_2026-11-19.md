@@ -2,6 +2,19 @@
 
 This record distinguishes a working engine build from a validated growth-and-yield release. It describes `main` at `d0ff5bc35bc4ae6fe8204d6c4125c8c62f7b66ab` and the open research branches on this date. Update the commit and evidence before using it for a later release.
 
+## Update, 23 December 2026
+
+`main` moved on after this record was written. PR 143 (Python engine interface), PR 144 (FIA plot-size
+expansion), PR 154 (weekly upstream check reports to a rolling issue) and PR 155 (gompit coefficient
+convention guard) were merged on 23 December 2026. Ten July and August pull requests (92, 100, 102 to 108,
+110) were closed with their branches kept. PR 145 (catalog v8) now targets `main` and is not merged. Until it
+is, `config/catalog/` holds the v6 catalog, which was computed with the superseded whole-plot condition
+expansion; the PR reports no change to any primary-rule verdict or recommended arm. PR 146 and the scientific
+release gate below are unchanged. Upstream USFS changes pending sync are listed in issue 156.
+
+The per-species multiplier gap described in `KNOWN_ISSUES.md` (18 of 25 variants on default diameter growth)
+was repaired in August 2026; see the resolution note there.
+
 ## What is on `main`
 
 The platform build and load checks pass on Linux, macOS, and Windows after PRs 147–149. Input and output guards from PR 149 are present. These checks establish that the engine can build and reject specified invalid inputs. They do not establish biological forecast accuracy. The last published GitHub release is `v2026.05.4`; subsequent `main` work has not been tagged as a new release.
@@ -10,8 +23,8 @@ The platform build and load checks pass on Linux, macOS, and Windows after PRs 1
 
 | Change | Current result | Gate before adoption |
 |---|---|---|
-| [PR 143](https://github.com/advanced-forestry-systems/fvs-modern/pull/143), Python engine interface | Fixed shared-library owner tracking, added a regression test, and passed 13 tests using a matching FVSne library on Cardinal. The updated branch passes Linux, macOS, and Windows CI. | Independent code review and merge; retest the merged commit. |
-| [PR 144](https://github.com/advanced-forestry-systems/fvs-modern/pull/144), FIA plot-size expansion | Corrects the condition expansion divisor by tree plot size; the reported reruns compare seeded basal area with FIA `BALIVE`. Updated onto current `main`; current platform results are on the linked PR. | Review the expansion rule and rerun provenance, then merge before the catalog. |
+| [PR 143](https://github.com/advanced-forestry-systems/fvs-modern/pull/143), Python engine interface (merged 23 December 2026) | Fixed shared-library owner tracking, added a regression test, and passed 13 tests using a matching FVSne library on Cardinal. The updated branch passes Linux, macOS, and Windows CI. | Independent code review and merge; retest the merged commit. |
+| [PR 144](https://github.com/advanced-forestry-systems/fvs-modern/pull/144), FIA plot-size expansion (merged 23 December 2026) | Corrects the condition expansion divisor by tree plot size; the reported reruns compare seeded basal area with FIA `BALIVE`. Updated onto current `main`; current platform results are on the linked PR. | Review the expansion rule and rerun provenance, then merge before the catalog. |
 | [PR 145](https://github.com/advanced-forestry-systems/fvs-modern/pull/145), catalog v8 | Stacked on PR 144. The primary recommendation rule is unchanged in the submitted comparison, but alternative-rule and stress labels change. Updated onto the new PR 144 head; current platform results are on the linked PR. | Merge only after PR 144, review the v8 tables and release package against the rerun. |
 | [PR 146](https://github.com/advanced-forestry-systems/fvs-modern/pull/146), Greg 2026 refit | Updated onto current `main`; Linux, macOS, and Windows checks pass. The 36-scenario Maine stress result reports northern-hardwood and oak-pine dominant heights about 25–35% above native FVSne. Its site-ordering flags reflect the absence of a site term. | Reconcile height response and intended site scope against held-out measurements before selecting this arm as a default. Review the coefficient provenance and climate definitions. |
 

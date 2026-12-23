@@ -103,6 +103,16 @@ composition of that bias would change and the Reineke and Eichhorn diagnostics a
 that. Repair was deliberately kept out of v1 because it requires a recovered or refitted crosswalk plus
 re derivation of every downstream configuration and gate number.
 
+**Resolved after v1, recorded 23 December 2026.** The dense index crosswalk repair described above as
+out of scope for v1 was carried out between 12 and 26 August 2026 (see the `config/calibrated/` history,
+for example `1d0a124` for the Northeast diameter growth crosswalk and `7badb27` to `8a56bbd` for the height
+increment refits). On `main` at `afd3053`, all 25 files in `config/calibrated/` carry non-unity per-species
+`dds_multiplier` values (Northeast: 70 of 108 slots, 0.746 to 1.321), and the six variants with a height
+increment fit (`bc`, `ci`, `em`, `ie`, `kt`, `ws`) carry non-unity `htg_multiplier` values. The statements
+above that 18 of 25 variants run default diameter growth describe the v1 release of 11 August 2026 and no
+longer describe `main`. Benchmark numbers produced before the repair still carry the three-of-five-component
+label given above; numbers produced after it need their configuration commit stated.
+
 ## Recently Resolved
 
 ### PN/SN/IE keyrdr.f90 EOF blocker (resolved 2026-05-09)

@@ -1,7 +1,7 @@
 # fvs-modern
 
-[![CI](https://github.com/holoros/fvs-modern/actions/workflows/ci.yml/badge.svg)](https://github.com/holoros/fvs-modern/actions/workflows/ci.yml)
-[![Docker](https://github.com/holoros/fvs-modern/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/holoros/fvs-modern/actions/workflows/docker-publish.yml)
+[![CI](https://github.com/advanced-forestry-systems/fvs-modern/actions/workflows/ci.yml/badge.svg)](https://github.com/advanced-forestry-systems/fvs-modern/actions/workflows/ci.yml)
+[![Docker](https://github.com/advanced-forestry-systems/fvs-modern/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/advanced-forestry-systems/fvs-modern/actions/workflows/docker-publish.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.19802673.svg)](https://doi.org/10.5281/zenodo.19802673)
 [![Documentation](https://img.shields.io/badge/docs-advanced--forestry--systems.github.io-2e7d32)](https://advanced-forestry-systems.github.io/fvs-modern/)
 

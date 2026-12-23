@@ -7,8 +7,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
+  issues: write
 
 jobs:
   check-upstream:
@@ -107,71 +107,39 @@ jobs:
               f.write('\n'.join(report) + '\n')
           PYEOF
 
-      - name: Create sync PR
+      - name: Report upstream changes in a tracking issue
         if: steps.check.outputs.has_changes == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          # Configure git identity for the bot commit (required for commits in
-          # GitHub Actions; without this, git commit fails with
-          # "fatal: empty ident name not allowed" and exit code 128).
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git config user.name "github-actions[bot]"
-
-          BRANCH="upstream-sync/$(date +%Y%m%d)"
-          # If a branch with today's date already exists from a prior run, pick
-          # a unique suffix rather than failing on git checkout -b.
-          if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
-            BRANCH="${BRANCH}-$(date +%H%M)"
-          fi
-
-          git checkout -b "$BRANCH"
-          git add docs/upstream_report.md
-
-          # Skip the rest of this step gracefully if there is nothing staged
-          # (e.g., the report content is byte-identical to a prior commit).
-          if git diff --cached --quiet; then
-            echo "No new content in upstream_report.md; skipping PR creation."
-            exit 0
-          fi
-
-          git commit -m "chore: upstream change report $(date +%Y-%m-%d)
-
-          FVS core: ${{ steps.check.outputs.fvs_count }} new commits
-          Interface: ${{ steps.check.outputs.iface_count }} new commits
-
-          Review docs/upstream_report.md for details."
-
-          git push origin "$BRANCH"
-
-          # Ensure the upstream-sync label exists; create it on first run.
+          # The default GITHUB_TOKEN may not open pull requests in this
+          # organization ("GitHub Actions is not permitted to create or approve
+          # pull requests"), which made this job fail every week and leave an
+          # orphan upstream-sync/YYYYMMDD branch behind. The report now goes to
+          # one rolling issue instead: no branch, no pull request.
           gh label create "upstream-sync" \
             --description "Auto generated upstream sync report" \
             --color "0E8A16" 2>/dev/null || true
 
-          gh pr create \
-            --title "Upstream changes detected ($(date +%Y-%m-%d))" \
-            --body "$(cat << EOF
-          ## Upstream Change Detection
+          {
+            echo "The weekly sync check found new commits in the USFS repositories since the last recorded sync."
+            echo
+            echo "* **FVS Core:** ${{ steps.check.outputs.fvs_count }} new commits since ${{ steps.state.outputs.fvs_date }} (the count is capped at 50)"
+            echo "* **Interface:** ${{ steps.check.outputs.iface_count }} new commits since ${{ steps.state.outputs.iface_date }} (the count is capped at 50)"
+            echo
+            echo "To integrate: \`./deployment/scripts/sync_upstream.sh --all\` (pull, patch, convert, rebuild, test), then update \`.upstream-sync.json\`."
+            echo
+            cat docs/upstream_report.md
+          } > /tmp/upstream_issue_body.md
 
-          The weekly sync check found new commits in the USFS repositories:
-
-          * **FVS Core:** ${{ steps.check.outputs.fvs_count }} new commits
-          * **Interface:** ${{ steps.check.outputs.iface_count }} new commits
-
-          See \`docs/upstream_report.md\` for the full change report including
-          potential conflicts with fvs-modern patches.
-
-          ### To integrate these changes:
-
-          \`\`\`bash
-          ./deployment/scripts/sync_upstream.sh --all
-          \`\`\`
-
-          This will pull, patch, convert, rebuild, and test all variants.
-          EOF
-          )" \
-            --label "upstream-sync"
+          TITLE="Upstream changes pending sync"
+          NUM=$(gh issue list --state open --label "upstream-sync" --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')
+          if [ -n "$NUM" ]; then
+            gh issue edit "$NUM" --body-file /tmp/upstream_issue_body.md
+            echo "Updated issue #$NUM"
+          else
+            gh issue create --title "$TITLE" --label "upstream-sync" --body-file /tmp/upstream_issue_body.md
+          fi
 
   build-test:
     needs: check-upstream

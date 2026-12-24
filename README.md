@@ -212,7 +212,7 @@ For details on the calibration pipeline, see `CALIBRATION.md`. For the Python pr
 
 | Category | Result |
 |----------|--------|
-| Shared library builds (25 variants) | 25/25 PASS (23 US + 2 Canadian) |
+| Shared library builds (25 variants) | 25/25 link; 23/25 usable. BC and ON link only because core routines that fail to compile are replaced by empty stubs. Do not use them for projections; see `KNOWN_ISSUES.md` |
 | API symbol verification | 25/25 PASS (fvssetcmdline_, fvssummary_, fvsdimsizes_, fvstreeattr_) |
 | ctypes load under RTLD_LAZY | 25/25 PASS |
 | Standalone simulations | 42/42 PASS (iet03 exits cleanly with STOP 10) |

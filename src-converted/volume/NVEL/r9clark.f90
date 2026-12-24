@@ -371,6 +371,21 @@
              LOGLEN,LOGDIA,NOLOGP,NOLOGS,TLOGS,COEFFS,ERRFLG,BOLHT)
 
         IF(ERRFLG .NE. 0) THEN
+!-----ERRFLG=12: the stem needs more than the 20 logs the log arrays hold.
+!     Only the board foot log detail is lost. The cubic volumes VOL(1), VOL(4)
+!     and VOL(7) are taper integrals already computed, so keep them, corrected
+!     and rounded as below, and report zero board feet.
+          IF(ERRFLG .EQ. 12) THEN
+            VOL(2) = 0.0
+            READ(VOLEQ(1:1),'(I1)') REGN
+            IF(REGN.EQ.9) CALL r9cor(vol,logVol,spp,iProd)
+            IF(vol(1).GT.0.0) vol(1)=nint(vol(1)*10.0)/10.0
+            IF(vol(4).GT.0.0) vol(4)=nint(vol(4)*10.0)/10.0
+            IF(vol(7).GT.0.0) vol(7)=nint(vol(7)*10.0)/10.0
+            VOL(2) = 0.0
+            ERRFLG = 0
+            RETURN
+          ENDIF
           DO 525, I=1,15
              VOL(I) = 0.0
  525     CONTINUE
@@ -413,6 +428,21 @@
           if(errFlg.ne.0) return
         endif
         IF(ERRFLG .NE. 0) THEN
+!-----ERRFLG=12: the stem needs more than the 20 logs the log arrays hold.
+!     Only the board foot log detail is lost. The cubic volumes VOL(1), VOL(4)
+!     and VOL(7) are taper integrals already computed, so keep them, corrected
+!     and rounded as below, and report zero board feet.
+          IF(ERRFLG .EQ. 12) THEN
+            VOL(2) = 0.0
+            READ(VOLEQ(1:1),'(I1)') REGN
+            IF(REGN.EQ.9) CALL r9cor(vol,logVol,spp,iProd)
+            IF(vol(1).GT.0.0) vol(1)=nint(vol(1)*10.0)/10.0
+            IF(vol(4).GT.0.0) vol(4)=nint(vol(4)*10.0)/10.0
+            IF(vol(7).GT.0.0) vol(7)=nint(vol(7)*10.0)/10.0
+            VOL(2) = 0.0
+            ERRFLG = 0
+            RETURN
+          ENDIF
           DO 575, I=1,15
              VOL(I) = 0.0
  575     CONTINUE

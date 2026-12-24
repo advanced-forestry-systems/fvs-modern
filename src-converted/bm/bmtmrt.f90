@@ -193,15 +193,18 @@ ELSEIF(NPASS .GT. 20)THEN
 ELSE
   MINSTP=1
 ENDIF
-! No killable TPA left: TEMSUM=0. Without floating point traps ADJUST
-! becomes +Inf, which repeats the ADJUST .GT. 1.2 branch without end.
-! Every TEMWK2 is 0 here, so leave with no additional mortality. NPASS=0 also
-! gives TEMSUM=0 with trees left to kill; the step below handles that case.
-IF(TEMSUM .EQ. 0. .AND. NPASS .NE. 0)THEN
-  ADJUST=1.0
-  GO TO 110
+! TEMSUM=0 would divide by zero. With NPASS=0 there can be trees left to
+! kill, so set ADJUST above 1.2 to step NPASS up. Otherwise no killable TPA
+! is left and every TEMWK2 is 0, so leave with no additional mortality.
+IF(TEMSUM .EQ. 0.)THEN
+  IF(NPASS .NE. 0)THEN
+    ADJUST=1.0
+    GO TO 110
+  ENDIF
+  ADJUST=2.0
+ELSE
+  ADJUST=TEMKIL/TEMSUM
 ENDIF
-ADJUST=TEMKIL/TEMSUM
 IF(ADJUST .LT. 0.8)THEN
   IF(ISWTCH .EQ. 2) GO TO 110
   IF(DEBUG)WRITE(JOSTND,*)' TEMKIL,TEMSUM,PASS1,NPASS= ', &
@@ -250,6 +253,8 @@ IF(DEBUG)WRITE(JOSTND,23)ITRN,(WK2(IG),IG=1,ITRN)
    (/10F10.5))
 IF(DEBUG)WRITE(JOSTND,*)' SHORT = ',SHORT
 IF(SHORT .GT. 0.)THEN
+! PASS1 can reach 0 once records are used up; no further pass is defined.
+  IF(PASS1 .EQ. 0.)RETURN
   NPASS=INT(SHORT/PASS1)+1
   IF(DEBUG)WRITE(JOSTND,*)' SHORT,PASS1, ADJUSTED PASSES NEEDED', &
      '= ',SHORT,PASS1,NPASS

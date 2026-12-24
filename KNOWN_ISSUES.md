@@ -127,7 +127,9 @@ At least part of the cause is the original fixed to free form conversion, which
 turned fixed-form lines commented with `!` in column 1 back into code
 (`canada/bc/crown.f90`, `canada/bc/morts.f90`, `canada/on/htcalc.f90`). A scan
 against upstream also shows re-activated lines in `ie/vols.f90`, `vls/vols.f90`
-and `organon/vols.f90` (`WK1(I)=VM`), which do compile and have not been assessed.
+and `organon/vols.f90` (`WK1(I)=VM`), which do compile. In `ie/vols.f90`, used by 22
+variants, the line looks harmless from reading the code: `DGDRIV` resets `WK1` each
+cycle before `MORTS` reads it. That has not been tested by a run.
 
 **Status**: open. Do not use BC or ON for projections. The build should also fail,
 rather than stub, when a file on the variant source list does not compile.

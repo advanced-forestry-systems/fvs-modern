@@ -19,11 +19,18 @@ The regression keyfiles `net01` (NE and ACD executables), `cst01`, `cst01_method
 `lst01` and `snt01` give identical `.sum` files before and after, apart from the
 header line. The BC and ON changes were checked by compilation only.
 
-Two points differ from the FVSjl patches. The `TEMSUM = 0` exit is skipped when
-`NPASS = 0`, because trees can still be left to kill there: with the exit applied
-regardless, 87 of 10,449 random ACD cases fell short of the target, by up to 15
-percent. The upward search also stops when another pass does not raise `TEMSUM`,
-which covers targets slightly above the trees left.
+The mortality search was then rerun with `-ffpe-trap=invalid,zero,overflow` for all 16
+US and Acadian or Adirondack variants that have it (ACD, ADK, AK, BM, CA, CR, CS, EC, LS,
+NC, NE, SN, SO, TT, UT, WS): 20,000 lists each, no trap, no hang, and no shortfall above
+0.01 percent of the target.
+
+Three points differ from the FVSjl patches. When `TEMSUM = 0` and `NPASS = 0` trees can
+still be left to kill, so the search steps up instead of leaving. With upstream
+`cs/varmrt.f` plus the FVSjl patches and an unconditional `TEMSUM = 0` exit, 138 of
+20,000 lists fell short of the target, by up to 15 percent (NE: 151). The upward search
+stops when another pass does not raise `TEMSUM`; the same patched CS and NE code did not
+return on 3 lists each. The routine returns when `PASS1 = 0`, which would otherwise
+divide by zero.
 
 Compile a driver with the variant's includes, for example:
 

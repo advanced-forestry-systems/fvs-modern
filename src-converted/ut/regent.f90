@@ -451,8 +451,14 @@ ELSE
           DKK=D
         ELSE
           IF(H .GE. HAT3) THEN
-            DKK = EXP( ALOG((ALOG(H-4.5)-ALOG(P2))/(-1.*P3)) * &
-                    1./P4)
+            IF(H-4.5 .LT. P2) THEN
+              DKK = EXP( ALOG((ALOG(H-4.5)-ALOG(P2))/(-1.*P3)) * &
+                      1./P4)
+            ELSE
+! H is at or above the asymptote 4.5+P2: the log of a negative ratio is NaN.
+! Invert just below the asymptote instead.
+              DKK = EXP( ALOG(ALOG(0.9999)/(-1.*P3)) * 1./P4)
+            ENDIF
           ELSE
             DKK = (((H-4.51)*2.7)/(4.5+P2*EXP(-1.*P3*(3.**P4)) &
                     -4.51))+0.3

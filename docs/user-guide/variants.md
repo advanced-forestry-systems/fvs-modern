@@ -40,20 +40,8 @@ The table combines five sources: the variant names in `deployment/fvs2py/fvs2py/
 
 `CALIBRATION.md` and the repository README describe Bayesian calibrated parameter sets for all 25 variants under `config/calibrated/<code>.json`, with posterior draws in `config/calibrated/<code>_draws.json`. The calibrated components per `CALIBRATION.md` are diameter growth, height-diameter, height increment (six variants), mortality, crown ratio change, SDI maximum and the self-thinning slope. `KNOWN_ISSUES.md` narrows this for the shipped files: the per-species diameter growth multipliers are non-unity in only the seven variants marked in the table, and height increment was adopted for six (`bc`, `ci`, `em`, `ie`, `kt`, `ws`).
 
-!!! warning "Unverified"
-    The per-variant calibrated JSON and draw files are not in the source snapshot used for this page. Its `config/calibrated/` directory holds only `<code>.sf_preview.json` files for the same 25 codes, and `config/calibrated_sdifix/` holds an alternative set for AK, CR, CS, LS, NE, SN, TT, UT and WS. Which variants actually have a loadable `config/calibrated/<code>.json` could not be confirmed; the catalog's `calibrated_distinct` column is TRUE for every engine arm, meaning the calibrated configuration loaded for all 18 evaluated variants when the catalog was built.
-
-The Acadian variant does not respond to FVS keyword multipliers (`CALIBRATION.md`: a 5x `MORTMULT` changed 100 year biomass by only about 6 percent), so keyword-based calibration has little effect on ACD.
-
-## Other codes in the repository
-
-- `adk`: a source list `src-converted/bin/FVSadk_sourceList.txt` exists, but `adk` is not in the build script's default list or in `FvsVariant`. Build it explicitly if you need it; it is not covered by this guide.
-- `cn`: `config/cn.json` is a CONUS unified configuration ("CONUS unified (Johnson, Marshall, Weiskittel; constrained nlsLM, 2026-04-25)", 115 species), not a variant library.
-
-## Canadian variants
-
-!!! warning "Unverified"
-    The README reports all 25 shared libraries building and loading (25/25 under RTLD_LAZY), while `KNOWN_ISSUES.md` (section "PN/SN/IE keyrdr.f90 EOF blocker", resolved May 9, 2026) reports 23 of 25 loading, with BC and ON failing on separate compilation gaps. Which statement describes commit fb4cf10 was not checked. BC is also the only variant built without GOMPIT.
+!!! danger "Not usable for projections"
+    `FVSbc.so` and `FVSon.so` build and load, but several core routines do not compile and are replaced by empty stubs at link time. In BC these include mortality, crown ratio and height growth; in ON, diameter growth, height growth, species translation and the keyword reader. See "BC and ON libraries contain empty core routines" in `KNOWN_ISSUES.md` (checked on commit 985f5fa, December 24, 2026). BC is also the only variant built without GOMPIT.
 
 ## Variant-specific notes
 

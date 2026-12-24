@@ -10,4 +10,5 @@ to versioned scripts. Nothing here ships in the engine or the Python package tre
   variant, and `cch_module.R` (R port of GOMPCCH), previously scratch-only.
 - `bakuzis_engine_verdict/` Bakuzis verdict and engine A/B scripts from the
   `wt-engine` worktree (`reconcile/three-arm-onto-main`).
+- `degenerate_guards_20261224/` unit drivers and results for the degenerate stand fixes.
 - `htdbh_build/` `30b_build_htdbh_input.R` and its summary from `wt-htdbh`.

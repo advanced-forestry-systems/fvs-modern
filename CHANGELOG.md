@@ -8,6 +8,13 @@ project adheres to calendar-based versioning (YYYY.MM).
 
 ### Fixed
 
+- Degenerate stands no longer hang the mortality search, return NaN diameters or
+  lose all cubic volume; BC and ON argument lists corrected. See `KNOWN_ISSUES.md`
+  and `validation/degenerate_guards_20261224/`. Defects reported by Bahaaeddin
+  Alaila (FVSjl).
+- README and variants guide no longer list BC and ON as passing: their libraries
+  contain empty core routines.
+
 - AcadianGY 12.3.8 (issue #127, parts 1 + 2): the standalone AcadianGY
   model now correctly carries recruited trees across cycles. Part 1
   (12.3.7, PR #32) gave recruits neutral calibration multipliers

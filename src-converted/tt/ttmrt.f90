@@ -164,7 +164,14 @@ DO I=1,ITRN
   TPALFT = PROB(I)-WK2(I)
   IF(TPALFT .GT. 0.)THEN
     OTEM2 = TEMWK2(I)
-    TEMWK2(I) = (-TPALFT*((1.0-EFFTR(I))**NPASS - 1.0))
+! Below 1E-10 the power no longer changes the REAL*4 result, which is then
+! TPALFT. Skip it there: it underflows once NPASS is large.
+    IF(NPASS .GT. 0 .AND. FLOAT(NPASS)* &
+       ALOG(MAX(1.0-EFFTR(I),1.E-30)) .LT. -23.)THEN
+      TEMWK2(I) = TPALFT
+    ELSE
+      TEMWK2(I) = (-TPALFT*((1.0-EFFTR(I))**NPASS - 1.0))
+    ENDIF
     IF(DEBUG)WRITE(JOSTND,*)' I,PROB,WK2,TPALFT,EFFTR,TEMWK2,', &
        'OTEM2= ',I,PROB(I),WK2(I),TPALFT,EFFTR(I),TEMWK2(I),OTEM2
     TEMSUM=TEMSUM+TEMWK2(I)

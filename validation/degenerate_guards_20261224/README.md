@@ -17,12 +17,24 @@ percent of the trees). None of the 10,000 ordinary kill targets per variant did.
 
 The regression keyfiles `net01` (NE and ACD executables), `cst01`, `cst01_method5`,
 `lst01` and `snt01` give identical `.sum` files before and after, apart from the
-header line. The BC and ON changes were checked by compilation only.
+header line. The BC and ON changes were checked by compilation only
+(the ON mortality search was later run on its own, see below).
 
 The mortality search was then rerun with `-ffpe-trap=invalid,zero,overflow` for all 16
 US and Acadian or Adirondack variants that have it (ACD, ADK, AK, BM, CA, CR, CS, EC, LS,
 NC, NE, SN, SO, TT, UT, WS): 20,000 lists each, no trap, no hang, and no shortfall above
 0.01 percent of the target.
+
+That rerun left out the underflow trap, which the USDA makefile also sets. With
+`-ffpe-trap=invalid,zero,overflow,underflow` the same code stopped on 725 to 760 of
+4,000 lists in ACD, ADK, NE, CS and LS, all in `(1.0-EFFTR(I))**NPASS`. Bahaaeddin
+Alaila (University of Georgia) reported this underflow and one in the Ontario survival
+rate, and both fixes follow his in FVSjl. The power is now skipped where it is below
+1E-10 and cannot change the REAL*4 result, and the Ontario exponent is held to 80 in
+place of 88. On 27 December 2026 all 17 routines, Ontario included, ran 20,000 lists each
+(gfortran 13.3.0, tree diameters set): no trap, hang or shortfall with all four traps on,
+and every kill was bit identical to the previous code without traps. The five keyfiles
+above and `net01` on ACD again gave the same `.sum` files as `main`.
 
 Three points differ from the FVSjl patches. When `TEMSUM = 0` and `NPASS = 0` trees can
 still be left to kill, so the search steps up instead of leaving. With upstream
@@ -37,6 +49,10 @@ Compile a driver with the variant's includes, for example:
     S=src-converted; F="-cpp -DCMPgcc -std=legacy -w -fallow-argument-mismatch"
     gfortran $F -I$S/acd/common -I$S/common -I$S/acd drv_varmrt.f90 $S/acd/varmrt.f90 -o vm
     ./vm 1 20000
+
+`drv_varmrt.f90` now sets tree diameters and prints a hash of every kill. AK, BM, NC, SO, TT
+and UT name the routine `SEAMRT`, `BMTMRT`, `NWCMRT`, `SCOMRT`, `TTMRT` and `UTMRT`, and ON
+takes the quadratic mean diameter as a fourth argument.
 
 Copy the `.f90` source next to the driver first if `INCLUDE` picks up another variant's
 headers. `drv_clark.f90` links against the compiled `volume/NVEL` sources.

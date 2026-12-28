@@ -169,7 +169,13 @@ IF(MODE .EQ. 0) THEN
 ELSE
   HATZ = 4.5 + P2 * EXP(-1.*P3*Z**P4)
   IF(H .GE. HATZ) THEN
-    D = EXP( ALOG((ALOG(H-4.5)-ALOG(P2))/(-1.*P3)) * 1./P4)
+    IF(H-4.5 .LT. P2) THEN
+      D = EXP( ALOG((ALOG(H-4.5)-ALOG(P2))/(-1.*P3)) * 1./P4)
+    ELSE
+! H is at or above the asymptote 4.5+P2: the log of a negative ratio is NaN.
+! Invert just below the asymptote instead.
+      D=EXP(ALOG(ALOG(0.9999)/(-1.*P3)) * 1./P4)
+    ENDIF
   ELSE
     D=(((H-4.51)*(Z-0.3))/(4.5+P2*EXP(-1.*P3*(Z**P4))-4.51))+0.3
   ENDIF

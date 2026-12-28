@@ -113,7 +113,44 @@ above that 18 of 25 variants run default diameter growth describe the v1 release
 longer describe `main`. Benchmark numbers produced before the repair still carry the three-of-five-component
 label given above; numbers produced after it need their configuration commit stated.
 
+## Open: BC and ON libraries contain empty core routines (found 2026-12-24)
+
+`FVSbc.so` and `FVSon.so` link and load, but not every source file compiles.
+`build_fvs_libraries.sh` skips a file that fails and the self-contained pass then
+supplies an empty subroutine for each undefined symbol, so the build reports DONE.
+On commit 985f5fa with gfortran 10.2.1:
+
+- BC: `MORTS`, `CROWN`, `HTGF` and `BECSET` are empty (`FMSVOL` was too; fixed).
+- ON: `DGF`, `HTCALC`, `SPCTRN` and `INITRE` are empty.
+
+At least part of the cause is the original fixed to free form conversion, which
+turned fixed-form lines commented with `!` in column 1 back into code
+(`canada/bc/crown.f90`, `canada/bc/morts.f90`, `canada/on/htcalc.f90`). A scan
+against upstream also shows re-activated lines in `ie/vols.f90`, `vls/vols.f90`
+and `organon/vols.f90` (`WK1(I)=VM`), which do compile. In `ie/vols.f90`, used by 22
+variants, the line looks harmless from reading the code: `DGDRIV` resets `WK1` each
+cycle before `MORTS` reads it. That has not been tested by a run.
+
+**Status**: open. Do not use BC or ON for projections. The build should also fail,
+rather than stub, when a file on the variant source list does not compile.
+
 ## Recently Resolved
+
+### Degenerate stands: endless mortality search, NaN diameters, zero volume (2026-12-24)
+
+Upstream FVS builds with floating point traps and stops on these inputs.
+fvs-modern builds without traps, so the same defects hung or passed bad values on.
+The defects and most of the fixes come from Bahaaeddin Alaila's FVSjl port
+(https://github.com/bahaelaila7/FVSjl, `docs/patches/`).
+
+- Mortality search (`varmrt` family, 17 files): endless loop when the kill target
+  is at or just above the trees left.
+- Height to diameter inverse (`htdbh`, 15 files, and `regent` in CI, TT, UT): NaN
+  diameter for a tree at or above its height asymptote.
+- `r9clark`: all volumes set to zero for sawtimber stems needing more than 20 logs.
+- BC and ON argument lists for `CFTOPK`, `FMSVL2` and `DBSTREESIN`.
+
+Evidence and drivers: `validation/degenerate_guards_20261224/`.
 
 ### PN/SN/IE keyrdr.f90 EOF blocker (resolved 2026-05-09)
 
